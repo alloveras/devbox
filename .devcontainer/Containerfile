@@ -1,0 +1,23 @@
+FROM mcr.microsoft.com/devcontainers/base:debian-13
+
+ARG TARGETARCH
+
+RUN \
+    curl -fsSL "https://github.com/bazelbuild/bazelisk/releases/download/v1.27.0/bazelisk-linux-${TARGETARCH}" -o bazelisk \
+    && mv bazelisk /usr/local/bin/bazel \
+    && chmod +x /usr/local/bin/bazel
+
+RUN \
+    curl -fsSL "https://github.com/bazelbuild/buildtools/releases/download/v8.2.1/buildifier-linux-${TARGETARCH}" -o buildifier \
+    && mv buildifier /usr/local/bin/buildifier \
+    && chmod +x /usr/local/bin/buildifier
+
+RUN \
+    curl -fsSL "https://github.com/bazelbuild/buildtools/releases/download/v8.2.1/buildozer-linux-${TARGETARCH}" -o buildozer \
+    && mv buildozer /usr/local/bin/buildozer \
+    && chmod +x /usr/local/bin/buildozer
+
+RUN \
+    curl -fsSL "https://github.com/withered-magic/starpls/releases/download/v0.1.22/starpls-linux-${TARGETARCH}" -o starpls \
+    && mv starpls /usr/local/bin/starpls \
+    && chmod +x /usr/local/bin/starpls
