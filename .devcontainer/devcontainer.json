@@ -1,0 +1,49 @@
+{
+	"name": "devbox",
+	
+    // Devcontainer image build settings.
+	"build": {
+		"dockerfile": "Containerfile"
+	},
+
+	// Additional devcontainer features.
+	// See: https://containers.dev/features
+	"features": {
+		// We do not use 'git-lfs' but GitHub codespaces insists on creating a pre-push hook
+		// that requires it. We use 'installDirectlyFromGitHubRelease' to avoid a dependency
+		// on the 'apt'package manager that is only available in certain Linux distgributions.
+		"ghcr.io/devcontainers/features/git-lfs:1": { "installDirectlyFromGitHubRelease": true }
+	},
+
+	// Editor customizations.
+	"customizations": {
+		"vscode": {
+			"settings": {
+				// Workbench configurations.
+				"workbench.iconTheme": "material-icon-theme",
+				// Bazel extension configurations.
+				"bazel.queriesShareServer": false,
+				"bazel.enableCodeLens": true,
+				"bazel.lsp.args": [
+					"server",
+					"--experimental_infer_ctx_attributes",
+					"--experimental_use_code_flow_analysis",
+					"--experimental_enable_label_completions"
+				]
+			},
+			"extensions": [
+				"bazelbuild.vscode-bazel",
+				"pkief.material-icon-theme"
+			]
+		}
+	}
+
+	// Use 'forwardPorts' to make a list of ports inside the container available locally.
+	// "forwardPorts": [],
+
+	// Use 'postCreateCommand' to run commands after the container is created.
+	// "postCreateCommand": "uname -a",
+
+	// Uncomment to connect as root instead. More info: https://aka.ms/dev-containers-non-root.
+	// "remoteUser": "root"
+}
