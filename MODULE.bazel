@@ -23,6 +23,14 @@ crate.spec(
     version = "0.28.0",
     features = ["mount", "process", "fs"],
 )
+crate.spec(
+    package = "tar",
+    version = "0.4.40",
+)
+crate.spec(
+    package = "flate2",
+    version = "1.0.28",
+)
 crate.from_specs()
 use_repo(crate, "crates")
 

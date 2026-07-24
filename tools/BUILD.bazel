@@ -28,3 +28,16 @@ sh_binary(
     }),
     visibility = ["//visibility:public"],
 )
+
+load("@rules_rust//rust:defs.bzl", "rust_binary")
+
+rust_binary(
+    name = "builder",
+    srcs = ["builder.rs"],
+    edition = "2021",
+    deps = [
+        "@crates//:tar",
+        "@crates//:flate2",
+    ],
+    visibility = ["//visibility:public"],
+)
