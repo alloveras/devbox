@@ -1,0 +1,15 @@
+load("//tools:defs.bzl", "zstd_compress")
+load(":btrfs.bzl", "build_baguette_image")
+load("@rules_img_images.bzl", "image")
+
+build_baguette_image(
+    name = "microos_baguette_uncompressed",
+    microos = image("microos"),
+    config_ign = "//config:config",
+    init = "//src/pre_init:init",
+)
+
+zstd_compress(
+    name = "microos_baguette",
+    src = ":microos_baguette_uncompressed",
+)

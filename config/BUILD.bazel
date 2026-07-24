@@ -1,0 +1,7 @@
+load("//tools:defs.bzl", "run_butane")
+
+run_butane(
+    name = "config",
+    src = "config.bu",
+    visibility = ["//visibility:public"],
+)

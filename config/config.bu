@@ -1,0 +1,38 @@
+variant: fcos
+version: 1.5.0
+passwd:
+  users:
+    - name: user
+      password_hash: "$6$rounds=4096$xyz$abc"
+storage:
+  directories:
+    - path: /opt/google/cros-containers
+systemd:
+  units:
+    - name: cros-vshd.service
+      enabled: true
+      contents: |
+        [Unit]
+        Description=Crostini vshd
+
+        [Service]
+        ExecStart=/opt/google/cros-containers/bin/vshd
+
+        [Install]
+        WantedBy=multi-user.target
+    - name: install-packages.service
+      enabled: true
+      contents: |
+        [Unit]
+        Description=Install basic packages
+        ConditionFirstBoot=yes
+        After=network-online.target
+        Wants=network-online.target
+
+        [Service]
+        Type=oneshot
+        ExecStart=/usr/bin/transactional-update pkg install -y git tmux podman htop neovim ripgrep
+        ExecStartPost=/sbin/reboot
+
+        [Install]
+        WantedBy=multi-user.target
