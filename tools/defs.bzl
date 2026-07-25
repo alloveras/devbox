@@ -1,24 +1,39 @@
-load("@aspect_bazel_lib//lib:run_binary.bzl", "run_binary")
+load("@bazel_lib//lib:run_binary.bzl", "run_binary")
 
-def run_butane(name, src, visibility=None):
+def run_butane(name, src, out = None, **kwargs):
+    out = out or ("%s.ign" % name)
     run_binary(
         name = name,
         srcs = [src],
-        outs = [name + ".ign"],
-        tool = "//tools:butane_bin",
-        args = ["--strict", "--output", "$(location " + name + ".ign)", "$(location " + src + ")"],
+        outs = [out],
+        tool = "//tools:butane",
+        args = [
+            "--strict",
+            "--output",
+            "$(RULEDIR)/%s" % out,
+            "$(execpath %s)" % src,
+        ],
         progress_message = "Generating Ignition from Butane config",
-        visibility = visibility,
+        **kwargs
     )
 
-def zstd_compress(name, src, visibility=None):
-    # zstd has `-o` flag to specify output file without stdout redirection!
+def zstd_compress(name, src, out = None, **kwargs):
+    out = out or ("%s.zstd" % name)
     run_binary(
         name = name,
         srcs = [src],
-        outs = [name + ".zst"],
+        outs = [out],
         tool = "@zstd//:zstd_cli",
-        args = ["-T0", "-19", "-f", "$(location " + src + ")", "-o", "$(location " + name + ".zst)"],
+        args = [
+            "--quiet",
+            "--no-progress",
+            "-T0",  # Auto-detect number of threads.
+            "-19",  # Compression level (should it be configurable?).
+            "-f",
+            "$(execpath %s)" % src,
+            "-o",
+            "$(RULEDIR)/%s" % out,
+        ],
         progress_message = "Compressing using zstd",
-        visibility = visibility,
+        **kwargs
     )

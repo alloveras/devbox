@@ -55,6 +55,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     // CommandExt::arg0 sets argv[0] which triggers the busybox applet mkfs.btrfs inside btrfs.box.static
     let status = Command::new(&mkfs_path)
         .arg0("mkfs.btrfs")
+        .arg("--quiet")
         .arg("-r")
         .arg(&tmp_dir)
         .arg("--subvol")

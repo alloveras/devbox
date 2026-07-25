@@ -1,29 +1,33 @@
-module(
-    name = "baguette-env",
-    version = "0.0.1",
-)
+module(name = "devbox")
 
-bazel_dep(name = "rules_rust", version = "0.52.0")
-bazel_dep(name = "rules_img", version = "0.3.14")
-bazel_dep(name = "rules_pkg", version = "1.0.1")
-bazel_dep(name = "platforms", version = "0.0.10")
-bazel_dep(name = "rules_cc", version = "0.0.10")
-bazel_dep(name = "aspect_bazel_lib", version = "2.10.0")
+bazel_dep(name = "rules_rust", version = "0.71.3")
+bazel_dep(name = "rules_img", version = "0.3.17")
+bazel_dep(name = "rules_pkg", version = "1.2.0")
+bazel_dep(name = "platforms", version = "1.1.0")
+bazel_dep(name = "bazel_lib", version = "3.5.0")
 
 rust = use_extension("@rules_rust//rust:extensions.bzl", "rust")
 rust.toolchain(
-    edition = "2021",
-    versions = ["1.78.0"],
-    extra_target_triples = ["x86_64-unknown-linux-musl", "aarch64-unknown-linux-musl"],
+    edition = "2024",
+    extra_target_triples = [
+        "x86_64-unknown-linux-musl",
+        "aarch64-unknown-linux-musl",
+    ],
+    versions = ["1.96.1"],
 )
 use_repo(rust, "rust_toolchains")
+
 register_toolchains("@rust_toolchains//:all")
 
-crate = use_extension("@rules_rust//crate_universe:extension.bzl", "crate")
+crate = use_extension("@rules_rust//crate_universe:extensions.bzl", "crate")
 crate.spec(
+    features = [
+        "mount",
+        "process",
+        "fs",
+    ],
     package = "nix",
     version = "0.28.0",
-    features = ["mount", "process", "fs"],
 )
 crate.spec(
     package = "tar",
@@ -36,41 +40,44 @@ crate.spec(
 crate.from_specs()
 use_repo(crate, "crates")
 
-http_archive = use_repo_rule("@bazel_tools//tools/build_defs/repo:http.bzl", "http_archive")
 http_file = use_repo_rule("@bazel_tools//tools/build_defs/repo:http.bzl", "http_file")
 
 http_file(
-    name = "butane_amd64",
+    name = "com_github_coreos_butane_x86_64_linux",
+    executable = True,
+    integrity = "sha256-KAA8YbmR0X1mwjzT8wUgKuFHNrjn/ZQZhrYIbPkx7Us=",
     urls = ["https://github.com/coreos/butane/releases/download/v0.20.0/butane-x86_64-unknown-linux-gnu"],
-    executable = True,
 )
 
 http_file(
-    name = "butane_arm64",
+    name = "com_github_coreos_butane_aarch64_linux",
+    executable = True,
+    integrity = "sha256-5PjzTkITHnc++o48OND8luyZS5NZkhk0QqKAEhO9Zy0=",
     urls = ["https://github.com/coreos/butane/releases/download/v0.20.0/butane-aarch64-unknown-linux-gnu"],
-    executable = True,
 )
 
 http_file(
-    name = "btrfs_static_amd64",
+    name = "com_github_kdave_btrfs-progs_x86_64_linux",
+    executable = True,
+    integrity = "sha256-7ZqIFdEuQNK/QT0SWRM6ZycQZxWi5dgJUXlDm10/FGc=",
     urls = ["https://github.com/kdave/btrfs-progs/releases/download/v7.1/btrfs.box.static"],
-    executable = True,
 )
 
 http_file(
-    name = "btrfs_static_arm64",
-    urls = ["https://github.com/kdave/btrfs-progs/releases/download/v7.1/btrfs.box.static-arm"],
+    name = "com_github_kdave_btrfs-progs_aarch64_linux",
     executable = True,
+    integrity = "sha256-QsWUaN53rV+sK56zeO6SAa1QHY/LxYiAfOb/Ej372sY=",
+    urls = ["https://github.com/kdave/btrfs-progs/releases/download/v7.1/btrfs.box.static-arm"],
 )
 
 images = use_extension("@rules_img//img:extensions.bzl", "images")
 images.pull(
     name = "microos",
+    digest = "sha256:e8adf80d29d0e61881952ab1a5cb9675ced2952d6809dd999f4f1a297415839d",
+    layer_handling = "eager",
     registry = "registry.opensuse.org",
     repository = "opensuse/bci/bci-micro",
     tag = "latest",
-    digest = "sha256:e8adf80d29d0e61881952ab1a5cb9675ced2952d6809dd999f4f1a297415839d",
-    layer_handling = "eager",
 )
 use_repo(images, "rules_img_images.bzl")
 
