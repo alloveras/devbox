@@ -1,5 +1,6 @@
 use std::env;
 use std::fs::{self, File};
+use std::os::unix::process::CommandExt;
 use std::process::Command;
 use tar::Archive;
 use flate2::read::GzDecoder;
@@ -33,10 +34,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     for layer in layers {
         let f = File::open(layer)?;
         if layer.ends_with(".tar.gz") || layer.ends_with(".tgz") || layer.ends_with("blob") {
-            // Assume gzip compressed tar
             let tar = GzDecoder::new(f);
             let mut archive = Archive::new(tar);
-            archive.unpack(&snap_dir).ok(); // ok() to ignore some failures with permissions
+            archive.unpack(&snap_dir).ok();
         } else {
             let mut archive = Archive::new(f);
             archive.unpack(&snap_dir).ok();
@@ -52,7 +52,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let mkfs_path = fs::canonicalize(mkfs_btrfs)?;
 
+    // CommandExt::arg0 sets argv[0] which triggers the busybox applet mkfs.btrfs inside btrfs.box.static
     let status = Command::new(&mkfs_path)
+        .arg0("mkfs.btrfs")
         .arg("-r")
         .arg(&tmp_dir)
         .arg("--subvol")

@@ -3,10 +3,12 @@ module(
     version = "0.0.1",
 )
 
-bazel_dep(name = "rules_rust", version = "0.45.1")
+bazel_dep(name = "rules_rust", version = "0.52.0")
 bazel_dep(name = "rules_img", version = "0.3.14")
 bazel_dep(name = "rules_pkg", version = "1.0.1")
 bazel_dep(name = "platforms", version = "0.0.10")
+bazel_dep(name = "rules_cc", version = "0.0.10")
+bazel_dep(name = "aspect_bazel_lib", version = "2.10.0")
 
 rust = use_extension("@rules_rust//rust:extensions.bzl", "rust")
 rust.toolchain(
@@ -37,8 +39,6 @@ use_repo(crate, "crates")
 http_archive = use_repo_rule("@bazel_tools//tools/build_defs/repo:http.bzl", "http_archive")
 http_file = use_repo_rule("@bazel_tools//tools/build_defs/repo:http.bzl", "http_file")
 
-btrfs_static_repo = use_repo_rule("//:btrfs_repo.bzl", "btrfs_static_repo")
-
 http_file(
     name = "butane_amd64",
     urls = ["https://github.com/coreos/butane/releases/download/v0.20.0/butane-x86_64-unknown-linux-gnu"],
@@ -51,14 +51,16 @@ http_file(
     executable = True,
 )
 
-btrfs_static_repo(
+http_file(
     name = "btrfs_static_amd64",
-    url = "https://github.com/kdave/btrfs-progs/releases/download/v7.1/btrfs.box.static",
+    urls = ["https://github.com/kdave/btrfs-progs/releases/download/v7.1/btrfs.box.static"],
+    executable = True,
 )
 
-btrfs_static_repo(
+http_file(
     name = "btrfs_static_arm64",
-    url = "https://github.com/kdave/btrfs-progs/releases/download/v7.1/btrfs.box.static-arm",
+    urls = ["https://github.com/kdave/btrfs-progs/releases/download/v7.1/btrfs.box.static-arm"],
+    executable = True,
 )
 
 images = use_extension("@rules_img//img:extensions.bzl", "images")

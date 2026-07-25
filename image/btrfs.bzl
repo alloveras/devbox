@@ -1,11 +1,10 @@
-load("@rules_img//img:providers.bzl", "ImageManifestInfo", "ImageIndexInfo", "LayersInfo")
+load("@rules_img//img:providers.bzl", "ImageManifestInfo", "ImageIndexInfo")
+load("@aspect_bazel_lib//lib:run_binary.bzl", "run_binary")
 
-def _build_baguette_image_impl(ctx):
-    out = ctx.actions.declare_file(ctx.label.name + ".img")
-
+def _resolve_layers_impl(ctx):
     layer_blobs = []
-    if ImageIndexInfo in ctx.attr.microos:
-        manifests = ctx.attr.microos[ImageIndexInfo].manifests
+    if ImageIndexInfo in ctx.attr.image:
+        manifests = ctx.attr.image[ImageIndexInfo].manifests
         if manifests:
             info = manifests[0]
             if hasattr(info, "layers"):
@@ -14,8 +13,8 @@ def _build_baguette_image_impl(ctx):
                         layer_blobs.append(l.blob)
                     elif hasattr(l, "uncompressed_blob") and l.uncompressed_blob:
                         layer_blobs.append(l.uncompressed_blob)
-    elif ImageManifestInfo in ctx.attr.microos:
-        info = ctx.attr.microos[ImageManifestInfo]
+    elif ImageManifestInfo in ctx.attr.image:
+        info = ctx.attr.image[ImageManifestInfo]
         if hasattr(info, "layers"):
             for l in info.layers:
                 if hasattr(l, "blob") and l.blob:
@@ -24,41 +23,34 @@ def _build_baguette_image_impl(ctx):
                     layer_blobs.append(l.uncompressed_blob)
 
     if not layer_blobs:
-        layer_blobs = ctx.files.microos
+        layer_blobs = ctx.files.image
 
-    args = ctx.actions.args()
-    args.add(out.path)
-    args.add(ctx.executable._mkfs_btrfs.path)
-    args.add(ctx.file.config_ign.path)
-    args.add(ctx.executable.init.path)
-    for layer in layer_blobs:
-        args.add(layer.path)
+    return [DefaultInfo(files = depset(layer_blobs))]
 
-    ctx.actions.run(
-        inputs = layer_blobs + [ctx.file.config_ign, ctx.executable.init] + ctx.attr._mkfs_btrfs[DefaultInfo].default_runfiles.files.to_list(),
-        outputs = [out],
-        executable = ctx.executable._builder,
-        arguments = [args],
-        progress_message = "Building BTRFS image %s" % out.short_path,
-    )
-
-    return [DefaultInfo(files = depset([out]))]
-
-build_baguette_image = rule(
-    implementation = _build_baguette_image_impl,
+resolve_layers = rule(
+    implementation = _resolve_layers_impl,
     attrs = {
-        "microos": attr.label(mandatory = True),
-        "config_ign": attr.label(allow_single_file = True, mandatory = True),
-        "init": attr.label(executable = True, cfg = "exec", mandatory = True),
-        "_mkfs_btrfs": attr.label(
-            default = "//tools:mkfs_btrfs_wrapper",
-            executable = True,
-            cfg = "exec",
-        ),
-        "_builder": attr.label(
-            default = "//tools:builder",
-            executable = True,
-            cfg = "exec",
-        ),
+        "image": attr.label(mandatory = True),
     },
 )
+
+def build_baguette_image(name, microos, config_ign, init):
+    resolve_layers(
+        name = name + "_layers",
+        image = microos,
+    )
+
+    run_binary(
+        name = name,
+        tool = "//tools:builder",
+        srcs = [name + "_layers", config_ign, init, "//tools:mkfs_btrfs_bin"],
+        outs = [name + ".img"],
+        args = [
+            "$(location :" + name + ".img)",
+            "$(location //tools:mkfs_btrfs_bin)",
+            "$(location " + config_ign + ")",
+            "$(location " + init + ")",
+            "$(locations :" + name + "_layers)",
+        ],
+        progress_message = "Building Baguette BTRFS Image",
+    )
