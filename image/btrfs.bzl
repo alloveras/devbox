@@ -1,5 +1,5 @@
-load("@bazel_lib//lib:run_binary.bzl", "run_binary")
-load("@rules_img//img:providers.bzl", "ImageIndexInfo", "ImageManifestInfo")
+load("@rules_img//img:providers.bzl", "ImageManifestInfo", "ImageIndexInfo")
+load("@aspect_bazel_lib//lib:run_binary.bzl", "run_binary")
 
 def _resolve_layers_impl(ctx):
     layer_blobs = []
@@ -43,11 +43,11 @@ def build_baguette_image(name, microos, config_ign, init):
     run_binary(
         name = name,
         tool = "//tools:builder",
-        srcs = [name + "_layers", config_ign, init, "//tools:btrfs-progs-mkfs"],
+        srcs = [name + "_layers", config_ign, init, "//tools:mkfs_btrfs_bin"],
         outs = [name + ".img"],
         args = [
             "$(location :" + name + ".img)",
-            "$(location //tools:btrfs-progs-mkfs)",
+            "$(location //tools:mkfs_btrfs_bin)",
             "$(location " + config_ign + ")",
             "$(location " + init + ")",
             "$(locations :" + name + "_layers)",

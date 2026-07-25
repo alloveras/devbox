@@ -1,6 +1,6 @@
-load("//tools:defs.bzl", "run_butane")
+load("//tools:defs.bzl", "butane_transpile")
 
-run_butane(
+butane_transpile(
     name = "config",
     src = "config.bu",
     visibility = ["//visibility:public"],

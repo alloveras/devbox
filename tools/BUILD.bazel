@@ -1,34 +1,42 @@
-load("@bazel_lib//lib:copy_file.bzl", "copy_file")
-load("@rules_rust//rust:defs.bzl", "rust_binary")
+config_setting(
+    name = "aarch64",
+    constraint_values = ["@platforms//cpu:aarch64"],
+)
+
+config_setting(
+    name = "x86_64",
+    constraint_values = ["@platforms//cpu:x86_64"],
+)
 
 alias(
-    name = "butane",
+    name = "butane_bin",
     actual = select({
-        "@bazel_tools//src/conditions:linux_x86_64": "@com_github_coreos_butane_x86_64_linux//file",
-        "@bazel_tools//src/conditions:linux_aarch64": "@com_github_coreos_butane_aarch64_linux//file",
+        ":aarch64": "@butane_arm64//file",
+        ":x86_64": "@butane_amd64//file",
+        "//conditions:default": "@butane_amd64//file",
     }),
     visibility = ["//visibility:public"],
 )
 
-copy_file(
-    name = "btrfs-progs-mkfs",
-    src = select({
-        "@bazel_tools//src/conditions:linux_x86_64": "@com_github_kdave_btrfs-progs_x86_64_linux//file",
-        "@bazel_tools//src/conditions:linux_aarch64": "@com_github_kdave_btrfs-progs_aarch64_linux//file",
+alias(
+    name = "mkfs_btrfs_bin",
+    actual = select({
+        ":aarch64": "@btrfs_static_arm64//file",
+        ":x86_64": "@btrfs_static_amd64//file",
+        "//conditions:default": "@btrfs_static_amd64//file",
     }),
-    out = "mkfs.btrfs",
-    allow_symlink = True,
-    is_executable = True,
     visibility = ["//visibility:public"],
 )
+
+load("@rules_rust//rust:defs.bzl", "rust_binary")
 
 rust_binary(
     name = "builder",
     srcs = ["builder.rs"],
     edition = "2021",
-    visibility = ["//visibility:public"],
     deps = [
-        "@crates//:flate2",
         "@crates//:tar",
+        "@crates//:flate2",
     ],
+    visibility = ["//visibility:public"],
 )
