@@ -1,0 +1,67 @@
+# Avoid creating a runfiles tree for binaries or tests until it is needed.
+# See: https://github.com/bazelbuild/bazel/issues/6627
+common --build_runfile_links=false
+
+# Do NOT check if external repository files have been modified. It assumes that
+# Bazel is the only process managing the external repository files.
+common --experimental_check_external_repository_files=false
+
+# Always download coverage files for tests from the remote cache. By default, coverage files may not
+# be downloaded for cached tests when running builds without the bytes.
+common --experimental_fetch_all_coverage_outputs=true
+
+# Output a heap dump if an OOM is thrown during a Bazel invocation. The output path
+# for the heap dump is `<output_base>/<invocation_id>.heapdump.hprof`.
+common --heap_dump_on_oom=true
+
+# Fail if Starlark files are not UTF-8 encoded.
+# See: https://github.com/bazelbuild/bazel/pull/24944
+common --incompatible_enforce_starlark_utf8="error"
+
+# Accept multiple --modify_execution_info flags, rather than the last flag overwriting earlier ones.
+common --incompatible_modify_execution_info_additive=true
+
+# Use CloudFlare's mirror of BCR-referenced downloads.
+common --module_mirrors="https://bcr.cloudflaremirrors.com"
+
+# Opt-out of all trackers.
+# See: https://donottrack.sh
+common --repo_env="DO_NOT_TRACK=1"
+
+# Output test errors to stderr when tests fail.
+common --test_output="errors"
+
+# =============================================================================
+# CI
+# =============================================================================
+
+# Report all command options read from the bazelrc file(s) at the beginning of
+# each Bazel invocation.
+common:ci --announce_rc=true
+
+# Reject MODULE.bazel.lock being out of date.
+common:ci --lockfile_mode="error"
+
+# On CI, don't download remote outputs to the local machine.
+common:ci --remote_download_outputs="minimal"
+
+# Run failed tests twice (regardless of their "flaky" attribute). This reduces
+# the negative effect of flaky tests at the expense of longer time to signal for
+# legitimately failing tests.
+test:ci --flaky_test_attempts=2
+
+# Print information only about unsuccessful tests that were run (skipping passed and cached).
+test:ci --test_summary="terse"
+
+# =============================================================================
+# RBE (Provider Agnostic)
+# =============================================================================
+
+# Only allow remote action spawns without the fallback to standalone local execution.
+common:rbe --spawn_strategy=remote
+common:rbe --remote_local_fallback=false
+
+# =============================================================================
+# User preferences (git-ignored).
+# =============================================================================
+try-import %workspace%/user.bazelrc
