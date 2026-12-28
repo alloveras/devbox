@@ -1,0 +1,5 @@
+# Changes to CI and repository automation need explicit review.
+/.github/ @alloveras
+/.bazelrc @alloveras
+/MODULE.bazel @alloveras
+/renovate.json @alloveras
