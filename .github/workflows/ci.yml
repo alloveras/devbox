@@ -1,0 +1,34 @@
+name: CI
+
+# Only trusted triggers. Never use `pull_request_target` or `workflow_run` here:
+# they run with secrets / a write token in the context of the base repository,
+# which is the root of most "pwn request" attacks against public repositories.
+on:
+  pull_request:
+  push:
+    branches: [master]
+  merge_group:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check-merge:
+    name: devbox-check-merge
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+
+      - name: Test
+        # Exit code 4 means "no test targets found", which is not a failure.
+        # See https://bazel.build/run/scripts#exit-codes
+        run: bazel test --config=ci //... || [ $? -eq 4 ]
